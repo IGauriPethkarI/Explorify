@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{enumitem}
+\usepackage{booktabs}
+
+\bibliographystyle{ieeetr}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{\fill}
+
+{\LARGE \textbf{Individual Reflection}}\\[1cm]
+{\Large Explorify: Adaptive City Exploration}\\[0.5cm]
+{\Large CS7IS5 --- Adaptive Applications}\\[2cm]
+
+\rule{\linewidth}{0.4pt}\\[0.5cm]
+{\large \textbf{Gauri Pethkar}}\\[0.3cm]
+{\large Student ID: 25347626}\\[0.3cm]
+{\large School of Computer Science and Statistics}\\[0.3cm]
+{\large \today}\\[0.5cm]
+\rule{\linewidth}{0.4pt}
+
+\vspace*{\fill}
+\end{titlepage}
+
+\section{Introduction}
+
+Explorify is a context-aware, gamified city-exploration application for Dublin that constructs a multi-dimensional user model through blended explicit and implicit signals, and applies a seven-signal composite scoring formula to personalise landmark recommendations and walking routes in real time. This reflection examines the adaptive decisions made in the system --- user modelling trade-offs, the adaptive navigation structure, the narrative approach to personalisation, the overlooked role of background and traits, scrutability design, and the ethical implications of implicit modelling --- relating each to the module literature.
+
+\section{User Modelling: Blending and Its Limits}
+
+Following the Brusilovsky and Mill\'{a}n~\cite{brusilovsky2007} framework, Explorify implements a blended user model that bootstraps from explicit onboarding (interests and visitor type) and refines implicitly through check-ins, dwell times, ratings, and GPS-derived walking pace. The overlay model~\cite{brusilovsky2007} progressively adjusts the initial stereotype as behavioural evidence accumulates, which is architecturally sound.
+
+However, the design is dominated by a single unjustified parameter: the 45-day half-life of the exponential affinity decay. This was a compromise --- a shorter half-life would make the model responsive but unstable for weekly users, while a longer one (90+ days) would produce a static profile that misses the interest drift it exists to detect. But 45 days was a guess applied uniformly to a first-time tourist whose entire history unfolds over 4 days and a resident checking in across a year. In hindsight, differentiated decay rates (5--7 days for tourists, 50+ days for residents) would have produced visibly different profiles. The stereotype/overlay split~\cite{brusilovsky2007} also deserves scrutiny: the tourist/local binary is efficient but coarse. A returning tourist who already knows Dublin, or an Erasmus student who is neither quite local nor visiting, falls into the wrong bucket until the overlay catches up. A continuous ``familiarity'' dimension derived from check-in density would have been more faithful to the underlying behaviour, at the cost of more complex onboarding. Kay's~\cite{kay2001} argument for scrutable models that users can inspect and correct is relevant here --- if the stereotype is wrong, the user should be able to fix it without waiting for implicit correction.
+
+\section{Adaptive Navigation: Local Guidance Without Global Orientation}
+
+Adaptive navigation support aims to guide users through hyperspace by adapting to their goals, preferences, and knowledge~\cite{brusilovsky2007}. The module distinguishes two orthogonal dimensions: \emph{guidance} (local: next best step; global: ultimate goal) and \emph{orientation} (local: what is nearby; global: the whole space). Explorify performs well on local guidance --- the ``Next Best'' card on the map recommends the highest-scored unvisited landmark with a contextual reason, and narrative quests lock progression to the next sequential step. The Nearby screen provides local orientation by showing landmarks sorted by recommendation score, distance, or rarity within a configurable radius.
+
+What is missing is global orientation and global guidance. There is no widget that communicates where the user stands relative to the entire landmark space --- no ``you have explored 40\% of Dublin's categories'' indicator, no macro goal such as ``visit one landmark in all six categories to earn the City Explorer badge.'' This omission means the user has no sense of the \emph{whole hyperspace}~\cite{brusilovsky2007}. The consequence is that Explorify excels at answering ``what should I do next?'' but cannot answer ``where am I in the bigger picture?'' or ``what is left to discover?'' Adding a global orientation dashboard --- a completion map of categories, neighbourhoods, and tiers --- would have closed this gap and given users the kind of overview that Brusilovsky identifies as essential for preventing disorientation in adaptive hypermedia.
+
+\section{The Narrative Approach: Flow of Concepts}
+
+The narrative approach to personalisation, as articulated by Jameson~\cite{jameson2009} and explored in the CULTURA case study~\cite{cultura}, frames personalisation as an \emph{adaptive flow of concepts woven together to make a coherent offering to a user}. The result is an adaptive hypermedia navigation structure that combines content and services through reconciliation of a suite of models, bringing the user from a start state to a goal state.
+
+Explorify attempts this through its narrative quest system (the Viking Trail) and the Explorer Type persona chain. The Viking Trail locks progression to sequential landmarks, creating a designed path from discovery to completion --- a clear start-to-goal arc. However, the narrative content per landmark is absent; narrative quests show the same static description as regular landmarks, so the ``story'' exists only in the sequencing, not in the telling. A true narrative approach would adapt the description at each step to reflect what the user has already seen, building a cumulative story rather than a disconnected sequence.
+
+The Explorer Type persona (e.g., ``Art Enthusiast'' after three art check-ins) was initially appealing as an instance of narrative personalisation, but it risks becoming a self-fulfilling label: the user sees the classification, acts on it, reinforces it, and the system reads this as confirmation rather than its own shadow. CULTURA's consume/explore/contribute arc~\cite{cultura} is more defensible because it describes \emph{activity stages} rather than \emph{identity}; the persona chain conflates the two. A weaker version --- showing the recent category distribution without naming a persona --- would retain the reflective value of the DNA chart without imposing a narrative frame that constrains future exploration.
+
+\section{Background and Traits: The Overlooked Dimensions}
+
+Background and traits are often overlooked in adaptive systems, yet they can profoundly impact how a person approaches an application. Explorify models none of them, and reflecting on this reveals a significant design gap.
+
+\textbf{Culture.} Dublin attracts visitors from vastly different cultural backgrounds. A Japanese tourist and an American tourist may both select ``History'' as an interest, but their expectations for what constitutes a meaningful historical site, acceptable visit duration, and navigation comfort differ substantially. Culture affects information density preferences (high-context vs.\ low-context communication styles), attitudes toward gamification (competitive leaderboards may alienate users from collectivist cultures), and even walking behaviour (pace assumptions of 4.5~km/h are calibrated to young Western adults). Explorify's language preference column exists in the database but is never surfaced; even if it were, language is only one facet of cultural adaptation.
+
+\textbf{Cognitive and learning styles.} Users differ in whether they prefer overview-first exploration (global learners) or step-by-step discovery (sequential learners). Explorify's interface is implicitly sequential --- the Next Best card and narrative quests push a linear flow --- but offers no alternative for users who would prefer to see the full map of possibilities and choose their own path. The \texttt{detail\_level} column (overview/deep) was designed to address information density preferences but was never connected to the frontend, leaving all users with the same level of detail regardless of their cognitive style.
+
+\textbf{Disability.} The accessibility level field (1--5) on landmarks is a good structural foundation, and the hard-lock for group accessibility in expeditions is a responsible design choice. However, accessibility adaptation is limited to filtering: it removes inaccessible landmarks but does not adapt the presentation or navigation for users with visual, cognitive, or motor impairments. Route instructions assume sighted users; the map is entirely visual with no audio alternative. A more complete design would adapt not just \emph{what} is recommended but \emph{how} it is presented --- larger text, audio descriptions, simplified navigation flows --- based on declared or inferred accessibility needs.
+
+These omissions matter because, as the module materials emphasise, background and traits are sensitive features that can really impact user experience. Ignoring them produces a system that works well for a narrow demographic (young, able-bodied, English-speaking, Western) and degrades silently for everyone else.
+
+\section{Scrutability and User Control}
+
+The strongest design decision in Explorify is treating scrutability as a first-class concern. The Exploration DNA radar chart, per-item ``Why this?'' explanations, and contextual adaptation chips give users a three-layer view: global profile summary, local recommendation rationale, and contextual justification. This addresses Kay's~\cite{kay2001} argument that open learner models promote metacognition --- users can inspect what the system believes about them and, in principle, correct misunderstandings.
+
+However, scrutability is only as complete as the signals it discloses. The ``Why?'' panel names interest match, time-of-day, and weather, but omits dwell time, walking pace, and the decay function --- all of which shape scores. Implicit signals influence ranking while staying invisible in explanations, creating what Kay would identify as a partially open model that risks undermining the trust it aims to build. The ten distinct scrutability touchpoints also risk \emph{scrutability overload}: presenting so much information that users disengage rather than engage. The on-demand design (explanations appear only when requested) mitigates interruption costs, but the volume of available explanation may itself be disorienting. A prioritised, layered disclosure --- showing the top two factors by default and expanding on request --- would better balance transparency with cognitive load.
+
+\section{Ethics: Adaptation Before Consent}
+
+Explorify continuously records location, dwell time, pace, and rating data. None of this is disclosed at onboarding, none is exportable, and none is deletable in the current build. This sits in direct tension with the scrutability story: an open learner model over data the user did not knowingly contribute is not truly open. The XP tier gating compounds this concern --- higher-tier landmarks are hidden behind XP thresholds not because they are harder to understand but because delaying access increases return visits. ELEKTRA's~\cite{elektra} gates were pedagogically justified; Explorify's are justified by ``engagement,'' which is not self-evidently a user-aligned goal. The most important lesson I take from the module is that we built the adaptive engine before the consent framework, not after. If starting again, I would build the consent flow and data-export button in week one.
+
+\section{Conclusion}
+
+Explorify's architecture correctly couples user modelling, content adaptation, navigation support, scrutability, and gamification into a single system rather than independent layers. The weaknesses I have reflected on --- the unjustified decay parameter, missing global orientation, shallow narrative implementation, the complete absence of cultural and cognitive trait modelling, partially disclosed scrutability, and the consent gap --- are issues of calibration, evidence, and inclusivity. The adaptive navigation structure provides strong local guidance but lacks the global orientation that would let users understand the whole hyperspace. The narrative approach sequences content but does not yet weave an adaptive flow of concepts from start state to goal state. And the omission of background and traits means the system silently assumes a homogeneous user population. Closing these gaps --- starting with global orientation, trait-aware adaptation, and a consent framework --- is where the next iteration should begin.
+
+\begin{thebibliography}{9}
+\bibitem{brusilovsky2007} P.~Brusilovsky and E.~Mill\'{a}n, ``User models for adaptive hypermedia and adaptive educational systems,'' in \emph{The Adaptive Web}, LNCS 4321, pp.~3--53. Springer, 2007.
+\bibitem{cultura} O.~Conlan, V.~Wade, C.~Bruen, and M.~Gargan, ``Multi-model, metadata driven approach to adaptive hypermedia services for personalized eLearning,'' in \emph{Proc. AH}, LNCS 2347, pp.~100--113. Springer, 2002.
+\bibitem{jameson2009} A.~Jameson, ``Adaptive interfaces and agents,'' in J.~A.~Jacko and A.~Sears, Eds., \emph{The Human-Computer Interaction Handbook}, pp.~305--330. Lawrence Erlbaum Associates, 2009.
+\bibitem{kay2001} J.~Kay, ``Learner know thyself: Student models to give learner control and responsibility,'' in \emph{Proc. ICCE}, pp.~17--24, 2001.
+\bibitem{elektra} C.~Conlan, D.~Staikopoulos, and V.~Wade, ``Personalisation in the ELEKTRA enhanced learning environment,'' in \emph{Proc. EC-TEL}, 2008.
+\bibitem{lawless2005} S.~Lawless, V.~Wade, and O.~Conlan, ``Dynamic contextualisation of digital content delivery in adaptive and personalised hypermedia environments,'' in \emph{Proc. AH}, 2005.
+\bibitem{macarthur2008} E.~MacArthur, O.~Conlan, and V.~Wade, ``CIAWES: A context and interaction aware web-based educational system,'' in \emph{Proc. ICCE}, 2008.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,21 @@
+{
+  "name": "explorify",
+  "version": "1.0.0",
+  "description": "Adaptive Tourism Gamification Platform",
+  "private": true,
+  "workspaces": [
+    "mobile",
+    "backend"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=mobile",
+    "backend": "npm run dev --workspace=backend",
+    "install:all": "npm install",
+    "setup": "chmod +x scripts/setup-dev.sh && ./scripts/setup-dev.sh"
+  },
+  "dependencies": {
+    "react-dom": "19.1.0",
+    "react-native-web": "^0.21.0",
+    "react-refresh": "^0.18.0"
+  }
+}
